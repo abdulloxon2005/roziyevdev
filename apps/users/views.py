@@ -214,6 +214,8 @@ def web_login_view(request):
                 return redirect(next_url)
 
         messages.error(request, "Email yoki parol xato kiritildi!")
+        # Sprint 1 (#10): xato bo'lsa kiritilgan email/username maydonda saqlanib qoladi
+        return render(request, 'auth/login.html', {'email': identifier})
 
     return render(request, 'auth/login.html')
 
