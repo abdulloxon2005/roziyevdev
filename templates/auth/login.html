@@ -38,7 +38,10 @@
                         id="email" 
                         name="email" 
                         required 
-                        placeholder="Email yoki foydalanuvchi nomi" 
+                        placeholder="Email yoki foydalanuvchi nomi"
+                        value="{{ email|default:'' }}"
+                        autocomplete="username"
+                        autofocus 
                         class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-blue-500 transition-colors shadow-sm"
                     >
                 </div>
@@ -55,9 +58,13 @@
                         id="password" 
                         name="password" 
                         required 
-                        placeholder="••••••••" 
-                        class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-blue-500 transition-colors shadow-sm"
+                        placeholder="••••••••"
+                        autocomplete="current-password" 
+                        class="w-full pl-11 pr-11 py-3 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-blue-500 transition-colors shadow-sm"
                     >
+                    <button type="button" id="toggle-password" onclick="togglePassword()" aria-label="Parolni ko'rsatish" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm">
+                        <i id="toggle-password-icon" class="fa-solid fa-eye"></i>
+                    </button>
                 </div>
             </div>
 
@@ -77,4 +84,15 @@
         </div>
     </div>
 </div>
+<script>
+    // Sprint 1 (#10): parolni ko'rsatish / yashirish
+    function togglePassword() {
+        const input = document.getElementById('password');
+        const icon = document.getElementById('toggle-password-icon');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.classList.toggle('fa-eye', !show);
+        icon.classList.toggle('fa-eye-slash', show);
+    }
+</script>
 {% endblock %}

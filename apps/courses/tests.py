@@ -81,3 +81,92 @@ class CoursesWebViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Algoritmlar Asoslari")
         self.assertContains(response, "Bepul Kurs")
+
+
+class CoursesAPIFilterTests(APITestCase):
+    """Sprint 1 (#13): kurslar API filtrlari, qidiruv va xato holatlari."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.mobile = Category.objects.create(name="Mobil", slug="mobil", description="Mobil ilovalar")
+        cls.backend = Category.objects.create(name="Backend", slug="backend", description="Server dasturlash")
+        cls.hidden_category = Category.objects.create(
+            name="Yopiq yo'nalish", slug="yopiq", description="Faol emas", is_active=False,
+        )
+        cls.flutter = Course.objects.create(
+            title="Flutter Asoslari",
+            slug="flutter-asoslari",
+            category=cls.mobile,
+            short_description="Flutter bilan birinchi ilova",
+            description="Mobil ilovalar yaratish",
+            level=CourseLevel.BEGINNER,
+            price=0,
+            is_free=True,
+            is_published=True,
+        )
+        cls.django = Course.objects.create(
+            title="Django REST",
+            slug="django-rest",
+            category=cls.backend,
+            short_description="REST API yozish",
+            description="Backend dasturlash",
+            level=CourseLevel.ADVANCED,
+            price=300000,
+            is_free=False,
+            is_published=True,
+            is_featured=True,
+        )
+        cls.draft = Course.objects.create(
+            title="Qoralama Kurs",
+            slug="qoralama-kurs",
+            category=cls.backend,
+            short_description="Hali tayyor emas",
+            description="Qoralama",
+            is_published=False,
+        )
+
+    def titles(self, params=None):
+        response = self.client.get(reverse('api_course_list'), params or {})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        return sorted(item['title'] for item in response.data['results'])
+
+    def test_unpublished_course_is_hidden_from_list(self):
+        self.assertEqual(self.titles(), ["Django REST", "Flutter Asoslari"])
+
+    def test_filter_by_category(self):
+        self.assertEqual(self.titles({'category': 'mobil'}), ["Flutter Asoslari"])
+
+    def test_filter_by_level(self):
+        self.assertEqual(self.titles({'level': CourseLevel.ADVANCED}), ["Django REST"])
+
+    def test_filter_by_price(self):
+        self.assertEqual(self.titles({'is_free': 'true'}), ["Flutter Asoslari"])
+        self.assertEqual(self.titles({'is_free': 'false'}), ["Django REST"])
+
+    def test_filter_featured(self):
+        self.assertEqual(self.titles({'featured': 'true'}), ["Django REST"])
+
+    def test_search_by_title_and_description(self):
+        self.assertEqual(self.titles({'search': 'Flutter'}), ["Flutter Asoslari"])
+        self.assertEqual(self.titles({'search': 'Backend'}), ["Django REST"])
+
+    def test_draft_course_detail_returns_404(self):
+        url = reverse('api_course_detail', kwargs={'slug': self.draft.slug})
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_unknown_course_detail_returns_404(self):
+        url = reverse('api_course_detail', kwargs={'slug': 'mavjud-emas'})
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_inactive_category_is_hidden(self):
+        response = self.client.get(reverse('api_category_list'))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        slugs = [item['slug'] for item in response.data]
+        self.assertIn('mobil', slugs)
+        self.assertNotIn('yopiq', slugs)
+
+    def test_home_page_has_mobile_hero_class(self):
+        # Sprint 1 (#14): hero bo'limi telefon uchun alohida uslubga ega
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'hero-section')
