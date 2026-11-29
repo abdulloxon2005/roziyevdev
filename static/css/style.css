@@ -64,3 +64,37 @@ html:not(.dark) ::-webkit-scrollbar-thumb:hover {
 html:not(.dark) .bg-slate-50 {
     background-color: #FBF9F4 !important;
 }
+
+/* Sprint 1 (#37): klaviatura bilan ishlovchilar uchun aniq fokus halqasi.
+   :focus-visible faqat Tab bilan o'tilganda ishlaydi, sichqoncha bosilganda chiqmaydi. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+.dark a:focus-visible,
+.dark button:focus-visible,
+.dark input:focus-visible,
+.dark select:focus-visible,
+.dark textarea:focus-visible,
+.dark [tabindex]:focus-visible {
+    outline-color: #60a5fa;
+}
+
+/* Sprint 1 (#37): tizimda "harakatni kamaytirish" yoqilgan foydalanuvchilar uchun */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
