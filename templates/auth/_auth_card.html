@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{# Sprint 2 (#34): parolni tiklash sahifalari uchun umumiy karta (login sahifasi uslubida) #}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 relative">
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="max-w-md w-full space-y-8 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-10 shadow-xl dark:shadow-2xl relative transition-colors">
+        <div class="text-center space-y-3">
+            <a href="{% url 'home' %}" class="inline-flex items-center gap-3 group">
+                <img src="/static/images/logo_emblem.png" alt="RoziyevDev" class="h-12 w-auto object-contain filter drop-shadow-md group-hover:scale-105 transition-transform duration-200">
+                <div class="text-left">
+                    <div class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">roziyev<span class="text-blue-600 dark:text-blue-400">.dev</span></div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mt-1">Online Akademiya</div>
+                </div>
+            </a>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">{% block card_title %}{% endblock %}</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">{% block card_subtitle %}{% endblock %}</p>
+        </div>
+
+        {% block card_body %}{% endblock %}
+
+        <div class="text-center text-xs text-slate-500 dark:text-slate-400">
+            <a href="{% url 'login' %}" class="text-blue-600 dark:text-blue-400 hover:underline font-semibold">
+                <i class="fa-solid fa-arrow-left text-[10px] mr-1"></i>Kirish sahifasiga qaytish
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
