@@ -170,3 +170,48 @@ class CoursesAPIFilterTests(APITestCase):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'hero-section')
+
+
+class CoursesAPIOrderingTests(APITestCase):
+    """Sprint 2 (#35): kurslar API'sida ?ordering= parametri."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cat = Category.objects.create(name="Backend", slug="backend-ord", description="Server")
+        data = [
+            ("Python Asoslari", "python-asoslari", 0, True, "4.20", 500),
+            ("Django REST", "django-rest-ord", 300000, False, "4.90", 120),
+            ("PostgreSQL", "postgresql-ord", 150000, False, "4.50", 300),
+        ]
+        for title, slug, price, free, rating, students in data:
+            Course.objects.create(
+                title=title, slug=slug, category=cat, short_description=title, description=title,
+                price=price, is_free=free, rating=rating, students_count=students, is_published=True,
+            )
+
+    def order(self, value):
+        response = self.client.get(reverse('api_course_list'), {'ordering': value})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        return [item['title'] for item in response.data['results']]
+
+    def test_order_by_price_ascending(self):
+        self.assertEqual(self.order('price'), ["Python Asoslari", "PostgreSQL", "Django REST"])
+
+    def test_order_by_price_descending(self):
+        self.assertEqual(self.order('-price'), ["Django REST", "PostgreSQL", "Python Asoslari"])
+
+    def test_order_by_rating_descending(self):
+        self.assertEqual(self.order('-rating'), ["Django REST", "PostgreSQL", "Python Asoslari"])
+
+    def test_order_by_students_count(self):
+        self.assertEqual(self.order('-students_count'), ["Python Asoslari", "PostgreSQL", "Django REST"])
+
+    def test_ordering_combines_with_filters(self):
+        response = self.client.get(reverse('api_course_list'), {'is_free': 'false', 'ordering': 'price'})
+        self.assertEqual([i['title'] for i in response.data['results']], ["PostgreSQL", "Django REST"])
+
+    def test_unknown_ordering_field_is_ignored(self):
+        # ruxsat etilmagan maydon (masalan, maxfiy) bo'yicha tartiblash xato bermaydi va e'tiborsiz qoladi
+        response = self.client.get(reverse('api_course_list'), {'ordering': 'instructor__password'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data['results']), 3)
