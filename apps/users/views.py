@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.conf import settings
+from django.utils.http import url_has_allowed_host_and_scheme
 import time
 from rest_framework import status, permissions
 from rest_framework.views import APIView
@@ -190,6 +191,18 @@ def _default_landing_url(user):
     return 'student_dashboard'
 
 
+def _safe_next_url(request, user):
+    """#44: ?next= faqat shu saytning ichki manziliga yo'naltiradi (open redirect himoyasi)."""
+    next_url = request.POST.get('next') or request.GET.get('next')
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return next_url
+    return _default_landing_url(user)
+
+
 def web_login_view(request):
     if request.user.is_authenticated:
         return redirect(_default_landing_url(request.user))
@@ -210,8 +223,7 @@ def web_login_view(request):
             if user is not None:
                 login(request, user)
                 messages.success(request, f"Xush kelibsiz, {user.display_name}!")
-                next_url = request.GET.get('next') or request.POST.get('next') or _default_landing_url(user)
-                return redirect(next_url)
+                return redirect(_safe_next_url(request, user))
 
         messages.error(request, "Email yoki parol xato kiritildi!")
         # Sprint 1 (#10): xato bo'lsa kiritilgan email/username maydonda saqlanib qoladi
