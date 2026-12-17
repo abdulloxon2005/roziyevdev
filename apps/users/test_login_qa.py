@@ -72,3 +72,15 @@ class LoginEdgeCaseQATests(TestCase):
             {'email': self.EMAIL, 'password': self.PASSWORD},
         )
         self.assertRedirects(response, '/courses/', fetch_redirect_response=False)
+
+    # TC-13 (#44): ?next= tashqi saytga yo'naltirmaydi (open redirect himoyasi)
+    def test_external_next_url_is_ignored(self):
+        for bad in ('https://evil.example.com/', '//evil.example.com/', 'javascript:alert(1)'):
+            with self.subTest(next=bad):
+                self.client.logout()
+                response = self.client.post(
+                    reverse('login') + '?next=' + bad,
+                    {'email': self.EMAIL, 'password': self.PASSWORD},
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertFalse(response['Location'].startswith(('http', '//', 'javascript')))
