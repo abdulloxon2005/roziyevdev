@@ -1,0 +1,12 @@
+[run]
+source = apps
+omit =
+    */migrations/*
+    */tests.py
+    */test_*.py
+    apps/interactive/content/*
+    */management/commands/*
+
+[report]
+skip_empty = True
+show_missing = False
