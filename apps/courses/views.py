@@ -42,8 +42,11 @@ class CourseListAPIView(generics.ListAPIView):
     """
     serializer_class = CourseListSerializer
     permission_classes = [permissions.AllowAny]
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['title', 'short_description', 'description']
+    # #35: ?ordering=price | -price | rating | -rating | students_count | created_at ...
+    ordering_fields = ['price', 'rating', 'students_count', 'created_at', 'title', 'duration_hours']
+    ordering = ['-is_featured', '-created_at']
 
     def get_queryset(self):
         queryset = Course.objects.filter(is_published=True).select_related('category', 'instructor')
@@ -76,6 +79,13 @@ class CourseListAPIView(generics.ListAPIView):
             OpenApiParameter(name='is_free', description='Bepul kurslar (true/false)', required=False, type=bool),
             OpenApiParameter(name='featured', description='Tavsiya etilgan kurslar (true/false)', required=False, type=bool),
             OpenApiParameter(name='search', description='Kurs nomi bo\'yicha qidiruv', required=False, type=str),
+            OpenApiParameter(
+                name='ordering',
+                description="Tartiblash: price, rating, students_count, created_at, title, duration_hours "
+                            "(kamayish tartibi uchun oldiga '-' qo'shiladi, masalan -rating)",
+                required=False,
+                type=str,
+            ),
         ]
     )
     def get(self, request, *args, **kwargs):
