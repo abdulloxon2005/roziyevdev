@@ -115,3 +115,37 @@ class UserWebViewsTests(TestCase):
             self.assertContains(res, 'id="student-sidebar"')
             self.assertContains(res, 'id="sidebar-logo-toggle"')
             self.assertContains(res, 'toggleStudentSidebar()')
+
+
+class LoginPageSprint1Tests(TestCase):
+    """Sprint 1 (#10): kirish sahifasidagi qulayliklar."""
+
+    def setUp(self):
+        CustomUser.objects.create_user(
+            email='sprint1@roziyev.dev',
+            username='sprint1',
+            password='Password123!',
+            role=UserRole.STUDENT,
+        )
+
+    def test_login_page_has_password_toggle_and_autocomplete(self):
+        response = self.client.get(reverse('login'))
+        self.assertContains(response, 'id="toggle-password"')
+        self.assertContains(response, 'autocomplete="username"')
+        self.assertContains(response, 'autocomplete="current-password"')
+
+    def test_wrong_password_shows_error_and_keeps_email(self):
+        response = self.client.post(
+            reverse('login'),
+            {'email': 'sprint1@roziyev.dev', 'password': 'notogri-parol'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Email yoki parol xato kiritildi!")
+        self.assertContains(response, 'value="sprint1@roziyev.dev"')
+
+    def test_login_with_username(self):
+        response = self.client.post(
+            reverse('login'),
+            {'email': 'sprint1', 'password': 'Password123!'},
+        )
+        self.assertEqual(response.status_code, 302)
