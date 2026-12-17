@@ -28,3 +28,7 @@ staticfiles/
 # OS
 .DS_Store
 Thumbs.db
+
+# Sprint 2: test qamrovi hisobotlari
+.coverage
+htmlcov/
